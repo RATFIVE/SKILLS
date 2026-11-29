@@ -43,12 +43,14 @@ npx skills@latest add RATFIVE/SKILLS
 Code-zentrierte Skills für tägliche Entwicklungsarbeit.
 
 - **[gh-ticket-batch](skills/engineering/gh-ticket-batch/SKILL.md)** — Alle offenen GitHub-Tickets in einem Rutsch implementieren: ein Subagent pro Ticket (unabhängige parallel, abhängige nacheinander), TDD, Playwright-Verifikation, Caveman-Simplification.
+- **[merge-push-cleanup](skills/engineering/merge-push-cleanup/SKILL.md)** — Aktuellen Branch mit `--no-ff` in main mergen, main zu origin pushen, danach alle Worktrees löschen, deren Branch gemergt ist. Worktrees mit offenen Änderungen oder ungemergtem Branch werden nur aufgelistet.
 
 ### Design
 
 - **[frontend-design-guide](skills/design/frontend-design-guide/SKILL.md)** — Frontend-Oberflächen mit echter gestalterischer Absicht bauen statt im generischen Web-Look.
 - **[motion-video](skills/design/motion-video/SKILL.md)** — Kurze Erklärvideos, Werbespots und Teaser als MP4: JavaScript-Motion-Graphics mit freigestellten KI-Bildern (GPT Image), ElevenLabs-Sprecherstimme, Animationen per Wort-Zeitstempel auf dem gesprochenen Wort, Sounddesign auf -14 bis -16 LUFS. Rendert über Higgsfield Katana oder lokal mit HyperFrames (Bilder über kie.ai, fal.ai oder Higgsfield); der gewählte Weg wird in `praeferenzen.md` neben dem Skill gemerkt.
 - **[teach-video](skills/design/teach-video/SKILL.md)** — `/teach` als Erklärvideo statt HTML-Lektion: 60–120 s, eine Kernidee am Beispiel aus der eigenen Mission, Abruffragen mit echter Denkpause, Abschlusstafel mit Primärquelle. Teilt sich Kursordner und Lernstand mit `/teach`. Stimme (ElevenLabs v4) und Musik über Higgsfield, Effekte aus `sound-effects`, Wort-Zeitstempel lokal mit faster-whisper, Motion Graphics aus Code, lokal gerendert mit Playwright und ffmpeg, gemischt auf -16 LUFS. Braucht die Skills `teach`, `motion-video` und `sound-effects`; die Werkzeuge richtet [scripts/setup.sh](skills/design/teach-video/scripts/setup.sh) in `~/.cache/teach-video` ein.
+- **[scan-to-blender](skills/design/scan-to-blender/SKILL.md)** — iPhone-Raumscans aus 3D Model Anything (RoomPlan-JSON, LiDAR-Mesh, posierte Fotos) als fotorealistische, editierbare Blender-Räume nachbauen: Maße aus dem Scan, Aussehen aus den Fotos, danach Abgleich per Foto-Vergleich mit passenden Kameras. Nutzt die Mess-Skripte aus [wesbos/3d-model-anything](https://github.com/wesbos/3d-model-anything); die Blender-Skripte `room_to_blender.py` und `blender_compare.py` stehen im Anhang der SKILL.md. Braucht Blender 4.2+.
 
 ### Business
 
@@ -68,6 +70,7 @@ Allgemeine Workflow-Tools, nicht code-spezifisch.
 
 - **[notes-to-tickets](skills/productivity/notes-to-tickets/SKILL.md)** — Roh-Aufgaben aus der explizit genannten `NOTES.md` oder `TODO.md` durch `/grill-with-docs` → `/to-spec` → `/to-tickets` Pipeline zu einem Spec-Issue mit Tickets verarbeiten (mit Checkpoints für Grilling, Test-Seams und Ticket-Schnitt).
 - **[caveman](skills/productivity/caveman/SKILL.md)** — Ultra-komprimierter Antwortmodus: Füllwörter raus, technische Substanz bleibt. Wird von `gh-ticket-batch` zur Code-Vereinfachung aufgerufen.
+- **[vermenschlichen](skills/productivity/vermenschlichen/SKILL.md)** — Schreibregeln für deutsche Texte ohne typische KI-Muster (aufgeblähte Bedeutung, Werbesprache, Floskeln, Gedankenstrich-Häufung, Überstrukturierung, erfundene Belege). Läuft nur, wenn `/vermenschlichen` wörtlich in der Nachricht steht.
 
 ### Steuer
 
