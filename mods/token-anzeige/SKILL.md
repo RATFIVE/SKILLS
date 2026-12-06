@@ -1,6 +1,6 @@
 ---
 name: token-anzeige
-description: Mod für Claude Code, der Kontextfenster, Tokenverbrauch, geschätzte Kosten und die Nutzungslimits des Abos (5-Stunden-Fenster und Wochenlimit) über dem Prompt anzeigt und mit /verbrauch ein Panel mit Aufschlüsselung öffnet. Nutze diesen Skill, wenn der User wissen will, wie voll das Kontextfenster ist, wie viele Tokens verbraucht wurden, was die Sitzung kostet oder wie weit das Nutzungs- oder Wochenlimit ausgeschöpft ist, oder wenn die Verbrauchsanzeige ein- oder ausgeblendet werden soll.
+description: Mod für Claude Code, der aktuelles Modell, Effort-Stufe, Kontextfenster, Tokenverbrauch, geschätzte Kosten und die Nutzungslimits des Abos (5-Stunden-Fenster und Wochenlimit) über dem Prompt anzeigt und mit /verbrauch ein Panel mit Aufschlüsselung öffnet. Nutze diesen Skill, wenn der User wissen will, wie voll das Kontextfenster ist, wie viele Tokens verbraucht wurden, was die Sitzung kostet oder wie weit das Nutzungs- oder Wochenlimit ausgeschöpft ist, oder wenn die Verbrauchsanzeige ein- oder ausgeblendet werden soll.
 ---
 
 # Token-Anzeige
@@ -12,9 +12,10 @@ Dieser Ordner ist ein Claude-Code-Mod (`.claude-plugin/plugin.json`, `hooks/regi
 Über dem Prompt steht eine Zeile, die sich nach jeder Modellanfrage aktualisiert:
 
 ```
-◆ Kontext ━━━━━━━━──────  62 %  124k/200k │ ⇡ 1,2 Mio. ⇣ 18k │ ≈ $1,84 +$0,12 │ 5 Std. 23 % · Woche 41,5 %
+◆ Opus 5.5 (1M) · xhigh │ Kontext ━━━━━━━━──────  62 %  124k/200k │ ⇡ 1,2 Mio. ⇣ 18k │ ≈ $1,84 +$0,12 │ 5 Std. 23 % · Woche 41,5 %
 ```
 
+- Modell und Effort: das Modell des Hauptloops (wie `/model` es meldet) und die Stufe, mit der die letzte Anfrage gedacht hat (`low`, `medium`, `high`, `xhigh`, `max`). Vor der ersten Anfrage steht dort die Stufe aus den Settings (`effortLevel`); Modelle ohne Effort zeigen keine Stufe. Unter 60 Spalten Breite fällt der Teil weg
 - Balken und Prozent: belegter Anteil des Kontextfensters, Farbverlauf grün → gelb → rot
 - `⇡` / `⇣`: Eingabe-Tokens (ungecacht, Cache gelesen, Cache geschrieben) und Ausgabe-Tokens seit dem Laden des Mods, Subagenten eingeschlossen
 - `≈ $…`: geschätzte Kosten der Sitzung wie bei `/cost`, dahinter die Kosten des laufenden Turns
@@ -24,7 +25,7 @@ Dieser Ordner ist ein Claude-Code-Mod (`.claude-plugin/plugin.json`, `hooks/regi
 
 | Befehl | Wirkung |
 | --- | --- |
-| `/verbrauch` | Panel mit Kontextverlauf, Nutzungslimits, Tokens nach Art und Kosten öffnen |
+| `/verbrauch` | Panel mit Modell und Effort-Skala, Kontextverlauf, Nutzungslimits, Tokens nach Art und Kosten öffnen |
 | `/verbrauch aus` | Zeile über dem Prompt ausblenden |
 | `/verbrauch an` | Zeile wieder einblenden |
 

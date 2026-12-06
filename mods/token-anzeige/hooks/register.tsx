@@ -12,6 +12,8 @@ const history = atom({ plugin: 'token-anzeige', key: 'history' } as const, [], {
 const limits = atom({ plugin: 'token-anzeige', key: 'limits' } as const, [], { shape: 'limits-1' })
 const turnStartUsd = atom({ plugin: 'token-anzeige', key: 'turnStartUsd' } as const, null)
 const isHidden = atom({ plugin: 'token-anzeige', key: 'isHidden' } as const, false)
+const model = atom({ plugin: 'token-anzeige', key: 'model' } as const, null)
+const effort = atom({ plugin: 'token-anzeige', key: 'effort' } as const, null)
 
 // Farben
 const ACCENT = '#a78bfa'
@@ -99,6 +101,37 @@ function resetText(iso: string | null, now: number) {
   return `${day} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
+// Modell: „claude-opus-5-5[1m]“ → „Opus 5.5 (1M)“, Unbekanntes bleibt wie es ist
+function modelName(id: string) {
+  const long = /\[1m\]/i.test(id) ? ' (1M)' : ''
+  const bare = id.replace(/\[.*?\]/g, '').replace(/^claude-/, '').replace(/-\d{8}$/, '')
+  const m = bare.match(/^([a-z]+)-(\d+)(?:-(\d+))?$/i)
+  if (!m) return bare + long
+  const family = m[1]!.charAt(0).toUpperCase() + m[1]!.slice(1)
+  return `${family} ${m[2]}${m[3] ? '.' + m[3] : ''}${long}`
+}
+
+// Effort-Stufen von niedrig bis hoch
+const EFFORT_COLOR: Record<string, string> = {
+  low: '#94a3b8',
+  medium: '#34d399',
+  high: '#60a5fa',
+  xhigh: '#c084fc',
+  max: '#f472b6',
+}
+const EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max']
+const effortText = (v: unknown): string | null =>
+  typeof v === 'string' && v ? v : typeof v === 'number' ? String(v) : null
+
+async function readModel($: EngineInterface) {
+  try {
+    const id = await $.session.model()
+    if (id) await update($, model, () => id)
+  } catch {
+    // ohne Modellangabe zeigt die Zeile einfach keins
+  }
+}
+
 async function readUsage($: EngineInterface): Promise<Snapshot> {
   const u = await $.session.usage()
   const tokens = u.context.tokens ?? 0
@@ -116,6 +149,7 @@ async function readUsage($: EngineInterface): Promise<Snapshot> {
 }
 
 async function refresh($: EngineInterface) {
+  await readModel($)
   const s = await readUsage($)
   await update($, snapshot, () => s)
   return s
@@ -129,6 +163,13 @@ export const register: Register = on => {
     })
     const s = await refresh($)
     await update($, turnStartUsd, v => v ?? s.usd)
+    // Vor der ersten Anfrage: die eingestellte Stufe aus den Settings
+    try {
+      const level = effortText(await $.settings.read({ key: 'effortLevel' }))
+      if (level) await update($, effort, v => v ?? level)
+    } catch {
+      // keine Einstellung – die erste Anfrage liefert die Stufe
+    }
     return next(e)
   })
 
@@ -143,6 +184,12 @@ export const register: Register = on => {
   }).catch(($, e, next) => next(e))
 
   on('turn.step', async function* ($, e, next) {
+    // Stufe und Modell, mit denen der Hauptloop gerade wirklich anfragt
+    if (!e.agentId) {
+      const level = effortText(e.effort)
+      await update($, effort, () => level)
+      if (e.model) await update($, model, v => v ?? e.model)
+    }
     const result = yield* next(e)
     const u = result.usage
     if (u) {
@@ -197,9 +244,12 @@ export const register: Register = on => {
     const t = await read($, totals)
     const start = await read($, turnStartUsd)
     const lim = await read($, limits)
+    const mod = await read($, model)
+    const eff = await read($, effort)
     const { Box, Text } = $.ui.resolve(e)
 
     const cols = e.props.bodyColumns
+    const showModel = mod !== null && cols >= 60
     const showTokens = cols >= 84
     const showBar = cols >= 52
     const showLimits = lim.length > 0 && cols >= 70
@@ -209,6 +259,13 @@ export const register: Register = on => {
     return (
       <Box>
         <Text color={ACCENT}>◆ </Text>
+        {showModel && (
+          <Text color={ACCENT} bold>
+            {modelName(mod)}
+          </Text>
+        )}
+        {showModel && eff && <Text color={EFFORT_COLOR[eff] ?? ACCENT}> · {eff}</Text>}
+        {showModel && sep}
         <Text dimColor>Kontext </Text>
         {showBar &&
           gradientBar(s.percent, 14).map(r => <Text color={r.color}>{r.text}</Text>)}
@@ -255,6 +312,8 @@ export const register: Register = on => {
     const hist = await read($, history)
     const start = await read($, turnStartUsd)
     const lim = await read($, limits)
+    const mod = await read($, model)
+    const eff = await read($, effort)
     const now = await $.clock.now()
     const width = Math.max(20, Math.min(60, e.props.bodyColumns - 4))
 
@@ -284,6 +343,23 @@ export const register: Register = on => {
 
     return (
       <Box flexDirection="column" paddingX={1}>
+        {heading('MODELL', mod ?? undefined)}
+        <Text>
+          <Text bold>{mod ? modelName(mod) : 'unbekannt'}</Text>
+          <Text dimColor>   Effort </Text>
+          {eff ? (
+            EFFORT_LEVELS.map((l, i) => (
+              <Text color={l === eff ? EFFORT_COLOR[l] : TRACK} bold={l === eff}>
+                {i > 0 ? ' ' : ''}
+                {l}
+              </Text>
+            ))
+          ) : (
+            <Text dimColor>keine</Text>
+          )}
+        </Text>
+        <Text> </Text>
+
         {heading('KONTEXTFENSTER')}
         <Box>
           {gradientBar(s.percent, width - 6).map(r => (

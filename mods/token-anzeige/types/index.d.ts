@@ -29,6 +29,8 @@ declare module 'claude-code' {
       limits: Shaped<Limit[]>
       turnStartUsd: number | null
       isHidden: boolean
+      model: string | null
+      effort: string | null
     }
   }
 }
