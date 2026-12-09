@@ -574,7 +574,7 @@ Hier ist talk.mp4 mit transkript.txt. Mach B-Roll für die Stellen, an denen ich
 /teach-video Ownership in Rust
 ```
 
-**Ergebnis:** `videos/NNNN-<name>.mp4` im Kursordner plus Begleitdatei mit Sprechertext, Quellen und Abfragen. Danach stellt Claude die Abfragen im Chat, ein Lerneintrag entsteht erst bei richtigen Antworten.
+**Ergebnis:** `videos/NNNN-<name>.mp4` im Kursordner plus Begleitdatei mit Sprechertext, Quellen und Abfragen. Die Abfragen stehen nur im Video, im Chat stellt Claude sie nicht. Aus dem Video allein entsteht deshalb kein Lerneintrag.
 
 **Davor / Danach:** Davor `teach` (Kursordner mit `MISSION.md`). Braucht `motion-video` und `sound-effects` installiert.
 
