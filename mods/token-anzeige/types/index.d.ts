@@ -31,6 +31,7 @@ declare module 'claude-code' {
       isHidden: boolean
       model: string | null
       effort: string | null
+      branch: string | null
     }
   }
 }

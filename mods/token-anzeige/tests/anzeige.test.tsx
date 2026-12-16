@@ -45,12 +45,22 @@ test('Zeile und Panel zeichnen auf allen Oberflächen', async ($, on) => {
   on('session.usage', () => USAGE)
   on('session.model', () => ({ value: 'claude-opus-5-5[1m]' }))
   on('settings.read', () => ({ value: { effortLevel: 'xhigh' } }))
+  on('vcs.detect', () => ({
+    vcs: 'git',
+    root: '/',
+    mainRoot: '/',
+    revision: 'abc1234def',
+    branch: 'feature/zweig',
+    defaultBranch: 'main',
+    remote: null,
+  }))
   on('clock.now', () => ({ value: Date.parse('2030-01-01T00:00:00Z') }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
 
   for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
     const band = await $.ui.mount({ ...BAND, surface })
+    expect(await band.find({ type: 'Text', text: /^feature\/zweig$/ })).toBeDefined()
     expect(await band.find({ type: 'Text', text: /^Opus 5\.5 \(1M\)$/ })).toBeDefined()
     expect(await band.find({ type: 'Text', text: / · xhigh/ })).toBeDefined()
     expect((await band.find({ type: 'Text', text: /62 %/ }))?.text).toContain('62 %')

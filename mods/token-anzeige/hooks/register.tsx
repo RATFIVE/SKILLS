@@ -14,11 +14,13 @@ const turnStartUsd = atom({ plugin: 'token-anzeige', key: 'turnStartUsd' } as co
 const isHidden = atom({ plugin: 'token-anzeige', key: 'isHidden' } as const, false)
 const model = atom({ plugin: 'token-anzeige', key: 'model' } as const, null)
 const effort = atom({ plugin: 'token-anzeige', key: 'effort' } as const, null)
+const branch = atom({ plugin: 'token-anzeige', key: 'branch' } as const, null)
 
 // Farben
 const ACCENT = '#a78bfa'
 const MONEY = '#fbbf24'
 const TRACK = '#3f3f46'
+const BRANCH = '#2dd4bf'
 const KIND = { cacheRead: '#60a5fa', cacheWrite: '#c084fc', input: '#34d399', output: '#f472b6' }
 
 // Zahlen
@@ -132,6 +134,19 @@ async function readModel($: EngineInterface) {
   }
 }
 
+// Git-Branch des Arbeitsverzeichnisses; ohne Branch (detached HEAD) die Revision, ohne Repo nichts
+async function readBranch($: EngineInterface) {
+  try {
+    const copy = await $.vcs.detect({ path: '.' })
+    const name = copy ? (copy.branch ?? (copy.revision ? copy.revision.slice(0, 7) : null)) : null
+    await update($, branch, () => name)
+  } catch {
+    await update($, branch, () => null)
+  }
+}
+
+const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s)
+
 async function readUsage($: EngineInterface): Promise<Snapshot> {
   const u = await $.session.usage()
   const tokens = u.context.tokens ?? 0
@@ -148,8 +163,9 @@ async function readUsage($: EngineInterface): Promise<Snapshot> {
   }
 }
 
-async function refresh($: EngineInterface) {
+async function refresh($: EngineInterface, withBranch = false) {
   await readModel($)
+  if (withBranch) await readBranch($)
   const s = await readUsage($)
   await update($, snapshot, () => s)
   return s
@@ -161,7 +177,7 @@ export const register: Register = on => {
       name: 'verbrauch',
       description: 'Panel mit Kontextfenster, Tokens und Kosten öffnen (/verbrauch aus | an blendet die Zeile aus/ein)',
     })
-    const s = await refresh($)
+    const s = await refresh($, true)
     await update($, turnStartUsd, v => v ?? s.usd)
     // Vor der ersten Anfrage: die eingestellte Stufe aus den Settings
     try {
@@ -175,7 +191,7 @@ export const register: Register = on => {
 
   on('prompt.submit', async ($, e, next) => {
     try {
-      const s = await refresh($)
+      const s = await refresh($, true)
       await update($, turnStartUsd, () => s.usd)
     } catch {
       // Die Anzeige darf das Abschicken nie aufhalten.
@@ -217,7 +233,7 @@ export const register: Register = on => {
 
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
-    await refresh($)
+    await refresh($, true)
     return result
   })
 
@@ -246,9 +262,11 @@ export const register: Register = on => {
     const lim = await read($, limits)
     const mod = await read($, model)
     const eff = await read($, effort)
+    const br = await read($, branch)
     const { Box, Text } = $.ui.resolve(e)
 
     const cols = e.props.bodyColumns
+    const showBranch = br !== null && cols >= 44
     const showModel = mod !== null && cols >= 60
     const showTokens = cols >= 84
     const showBar = cols >= 52
@@ -259,6 +277,13 @@ export const register: Register = on => {
     return (
       <Box>
         <Text color={ACCENT}>◆ </Text>
+        {showBranch && <Text color={BRANCH}>⎇ </Text>}
+        {showBranch && (
+          <Text color={BRANCH} bold>
+            {clip(br, cols >= 100 ? 32 : 20)}
+          </Text>
+        )}
+        {showBranch && sep}
         {showModel && (
           <Text color={ACCENT} bold>
             {modelName(mod)}
