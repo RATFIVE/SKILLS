@@ -21,6 +21,7 @@ SOURCES=(
   "Motionsites-AI/claude-skill"
   "Barty-Bart/motion-graphics"
   "cloudflare/security-audit-skill"
+  "nateherkai/scroll-craft"
 )
 
 AGENTS=(claude-code opencode)
