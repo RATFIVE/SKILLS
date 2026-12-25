@@ -27,6 +27,7 @@ wird nie automatisch.
 | [`Barty-Bart/motion-graphics`](https://github.com/Barty-Bart/motion-graphics) | `motion-broll`, `object-separation`, `explainer-default`, `explainer-engaging`, `explainer-high-energy`, `sound-effects` |
 | [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) | `security-audit` |
 | [`nateherkai/scroll-craft`](https://github.com/nateherkai/scroll-craft) | `scroll-craft` |
+| [`LOGIN-TB/claude-skills`](https://github.com/LOGIN-TB/claude-skills) | nur `vermenschlichen` |
 
 Eine weitere Quelle hinzufügen: eine Zeile im `SOURCES`-Array in [update-skills.sh](update-skills.sh).
 Ein Eintrag darf ein ganzes Repo, ein Kategorie-Ordner oder ein einzelner Skill sein.
@@ -71,7 +72,6 @@ Allgemeine Workflow-Tools, nicht code-spezifisch.
 
 - **[notes-to-tickets](skills/productivity/notes-to-tickets/SKILL.md)** — Roh-Aufgaben aus der explizit genannten `NOTES.md` oder `TODO.md` durch `/grill-with-docs` → `/to-spec` → `/to-tickets` Pipeline zu einem Spec-Issue mit Tickets verarbeiten (mit Checkpoints für Grilling, Test-Seams und Ticket-Schnitt).
 - **[caveman](skills/productivity/caveman/SKILL.md)** — Ultra-komprimierter Antwortmodus: Füllwörter raus, technische Substanz bleibt. Wird von `gh-ticket-batch` zur Code-Vereinfachung aufgerufen.
-- **[vermenschlichen](skills/productivity/vermenschlichen/SKILL.md)** — Schreibregeln für deutsche Texte ohne typische KI-Muster (aufgeblähte Bedeutung, Werbesprache, Floskeln, Gedankenstrich-Häufung, Überstrukturierung, erfundene Belege). Läuft nur, wenn `/vermenschlichen` wörtlich in der Nachricht steht.
 
 ### Steuer
 

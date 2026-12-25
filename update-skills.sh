@@ -22,6 +22,7 @@ SOURCES=(
   "Barty-Bart/motion-graphics"
   "cloudflare/security-audit-skill"
   "nateherkai/scroll-craft"
+  "https://github.com/LOGIN-TB/claude-skills/tree/main/skills/vermenschlichen"
 )
 
 AGENTS=(claude-code opencode)
